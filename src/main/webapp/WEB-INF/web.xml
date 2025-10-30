@@ -1,0 +1,47 @@
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <servlet>
+        <servlet-name>FlightServlet</servlet-name>
+        <servlet-class>com.airline.FlightServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>BookFlightServlet</servlet-name>
+        <servlet-class>com.airline.BookFlightServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>BookingConfirmationServlet</servlet-name>
+        <servlet-class>com.airline.BookingConfirmationServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ViewBookingsServlet</servlet-name>
+        <servlet-class>com.airline.ViewBookingsServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>FlightServlet</servlet-name>
+        <url-pattern>/flights</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>BookFlightServlet</servlet-name>
+        <url-pattern>/book</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>BookingConfirmationServlet</servlet-name>
+        <url-pattern>/booking-confirmation</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ViewBookingsServlet</servlet-name>
+        <url-pattern>/view-bookings</url-pattern>
+    </servlet-mapping>
+
+</web-app>
+
