@@ -43,8 +43,8 @@ public class ViewBookingsServlet extends HttpServlet {
                 throw new ServletException("Failed to get database connection");
             }
 
-            // Query to get passengers with flight details
-            String sql = "SELECT p.id, p.name as passenger_name, p.email, p.flight_id, f.name as flight_name, f.fromCity, f.toCity " +
+            // Query to get passengers with flight details and seat number
+            String sql = "SELECT p.id, p.name as passenger_name, p.email, p.flight_id, p.seat_number, f.name as flight_name, f.fromCity, f.toCity " +
                          "FROM passengers p " +
                          "LEFT JOIN flights f ON p.flight_id = f.id " +
                          "ORDER BY p.id";
@@ -52,7 +52,7 @@ public class ViewBookingsServlet extends HttpServlet {
             rs = selectStmt.executeQuery();
             
             out.println("<table>");
-            out.println("<tr><th>Booking ID</th><th>Passenger Name</th><th>Email</th><th>Flight Name</th><th>From City</th><th>To City</th></tr>");
+            out.println("<tr><th>Booking ID</th><th>Passenger Name</th><th>Email</th><th>Flight Name</th><th>From City</th><th>To City</th><th>Seat Number</th></tr>");
             boolean hasBookings = false;
             while (rs.next()) {
                 hasBookings = true;
@@ -63,11 +63,12 @@ public class ViewBookingsServlet extends HttpServlet {
                 out.println("<td>" + escapeHtml(rs.getString("flight_name")) + "</td>");
                 out.println("<td>" + escapeHtml(rs.getString("fromCity")) + "</td>");
                 out.println("<td>" + escapeHtml(rs.getString("toCity")) + "</td>");
+                out.println("<td>" + (rs.getObject("seat_number") != null ? rs.getInt("seat_number") : "Not selected") + "</td>");
                 out.println("</tr>");
             }
             
             if (!hasBookings) {
-                out.println("<tr><td colspan='6'>No bookings found. <a href='book'>Book a flight now</a></td></tr>");
+                out.println("<tr><td colspan='7'>No bookings found. <a href='book'>Book a flight now</a></td></tr>");
             }
             out.println("</table>");
         } catch (SQLException e) {

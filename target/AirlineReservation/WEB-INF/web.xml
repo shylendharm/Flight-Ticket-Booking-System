@@ -23,6 +23,11 @@
         <servlet-class>com.airline.ViewBookingsServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>GetBookedSeatsServlet</servlet-name>
+        <servlet-class>com.airline.GetBookedSeatsServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>FlightServlet</servlet-name>
         <url-pattern>/flights</url-pattern>
@@ -41,6 +46,11 @@
     <servlet-mapping>
         <servlet-name>ViewBookingsServlet</servlet-name>
         <url-pattern>/view-bookings</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>GetBookedSeatsServlet</servlet-name>
+        <url-pattern>/get-booked-seats</url-pattern>
     </servlet-mapping>
 
 </web-app>

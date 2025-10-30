@@ -59,16 +59,34 @@ public class DBConnection {
     private static void initializeDatabase() {
         try (Connection conn = getConnection()) {
             if (conn != null) {
-                // Create flights table
-                String createFlightsTable = "CREATE TABLE IF NOT EXISTS flights (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, fromCity TEXT NOT NULL, toCity TEXT NOT NULL)";
+                // Create flights table with capacity
+                String createFlightsTable = "CREATE TABLE IF NOT EXISTS flights (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, fromCity TEXT NOT NULL, toCity TEXT NOT NULL, capacity INTEGER DEFAULT 100)";
                 try (PreparedStatement stmt = conn.prepareStatement(createFlightsTable)) {
                     stmt.execute();
                 }
                 
-                // Create passengers table with foreign key reference to flights
-                String createPassengersTable = "CREATE TABLE IF NOT EXISTS passengers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, flight_id INTEGER, FOREIGN KEY(flight_id) REFERENCES flights(id))";
+                // Create passengers table with foreign key reference to flights and seat number
+                String createPassengersTable = "CREATE TABLE IF NOT EXISTS passengers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, flight_id INTEGER, seat_number INTEGER, FOREIGN KEY(flight_id) REFERENCES flights(id))";
                 try (PreparedStatement stmt = conn.prepareStatement(createPassengersTable)) {
                     stmt.execute();
+                }
+                
+                // Add capacity column to flights table if it doesn't exist (for existing databases)
+                try {
+                    String addCapacityColumn = "ALTER TABLE flights ADD COLUMN capacity INTEGER DEFAULT 100";
+                    PreparedStatement stmt = conn.prepareStatement(addCapacityColumn);
+                    stmt.execute();
+                } catch (SQLException e) {
+                    // Column may already exist, ignore error
+                }
+                
+                // Add seat_number column to passengers table if it doesn't exist (for existing databases)
+                try {
+                    String addSeatNumberColumn = "ALTER TABLE passengers ADD COLUMN seat_number INTEGER";
+                    PreparedStatement stmt = conn.prepareStatement(addSeatNumberColumn);
+                    stmt.execute();
+                } catch (SQLException e) {
+                    // Column may already exist, ignore error
                 }
                 
                 System.out.println("Database tables initialized successfully.");
