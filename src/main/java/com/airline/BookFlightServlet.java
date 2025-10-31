@@ -11,8 +11,23 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 public class BookFlightServlet extends HttpServlet {
+
+    @Override
+    protected void service(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        // Check if user is logged in
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            // Redirect to login page if not logged in
+            response.sendRedirect("login");
+            return;
+        }
+        // If logged in, proceed with normal request
+        super.service(request, response);
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -248,8 +263,20 @@ public class BookFlightServlet extends HttpServlet {
             out.println("        ");
             out.println("        // Make AJAX call to get booked seats for this flight");
             out.println("        fetch('get-booked-seats?flightId=' + selectedOption.value)");
-            out.println("        .then(response => response.json())");
+            out.println("        .then(response => {");
+            out.println("            if (response.status === 401) {");
+            out.println("                // Redirect to login if unauthorized");
+            out.println("                window.location.href = 'login';");
+            out.println("                return;");
+            out.println("            }");
+            out.println("            return response.json();");
+            out.println("        })");
             out.println("        .then(bookedSeats => {");
+            out.println("            if (bookedSeats && bookedSeats.error === 'unauthorized') {");
+            out.println("                // Redirect to login if unauthorized");
+            out.println("                window.location.href = 'login';");
+            out.println("                return;");
+            out.println("            }");
             out.println("            // Create seat map");
             out.println("            for (var i = 1; i <= capacity; i++) {");
             out.println("                var seatDiv = document.createElement('div');");

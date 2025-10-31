@@ -3,4 +3,8 @@ C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\BookingCon
 C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\DBConnection.java
 C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\FlightServlet.java
 C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\GetBookedSeatsServlet.java
+C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\HomeServlet.java
+C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\IndexServlet.java
+C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\LoginServlet.java
+C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\LogoutServlet.java
 C:\Users\shyle\Documents\AirlineReservation\src\main\java\com\airline\ViewBookingsServlet.java

@@ -11,8 +11,23 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 public class FlightServlet extends HttpServlet {
+
+    @Override
+    protected void service(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        // Check if user is logged in
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            // Redirect to login page if not logged in
+            response.sendRedirect("login");
+            return;
+        }
+        // If logged in, proceed with normal request
+        super.service(request, response);
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -23,6 +38,8 @@ public class FlightServlet extends HttpServlet {
             deleteFlight(request, response);
         } else if ("update".equals(action)) {
             updateFlight(request, response);
+        } else if ("edit_form".equals(action)) {
+            showEditFormForPost(request, response);
         } else {
             addFlight(request, response);
         }
@@ -82,7 +99,7 @@ public class FlightServlet extends HttpServlet {
             }
 
             // Insert new flight
-            String sql = "INSERT INTO flights (name, fromCity, toCity) VALUES (?, ?, ?)";
+            String sql = "INSERT INTO flights (name, fromCity, toCity, capacity) VALUES (?, ?, ?, 100)";
             insertStmt = conn.prepareStatement(sql);
             insertStmt.setString(1, name.trim());
             insertStmt.setString(2, fromCity.trim());
@@ -332,12 +349,9 @@ public class FlightServlet extends HttpServlet {
                 out.println("<button type='submit' class='edit-btn' style='background-color: #007bff;'>Book</button>");
                 out.println("</form>");
                 
-                out.println("<form method='GET' action='flights' style='display: inline;'>");
-                out.println("<input type='hidden' name='action' value='edit'>");
-                out.println("<input type='hidden' name='id' value='" + rs.getInt("id") + "'>");
-                out.println("<input type='hidden' name='name' value='" + escapeHtml(rs.getString("name")) + "'>");
-                out.println("<input type='hidden' name='fromCity' value='" + escapeHtml(rs.getString("fromCity")) + "'>");
-                out.println("<input type='hidden' name='toCity' value='" + escapeHtml(rs.getString("toCity")) + "'>");
+                out.println("<form method='POST' action='flights' style='display: inline;'>");
+                out.println("<input type='hidden' name='action' value='edit_form'>");
+                out.println("<input type='hidden' name='flightId' value='" + rs.getInt("id") + "'>");
                 out.println("<button type='submit' class='edit-btn'>Edit</button>");
                 out.println("</form>");
                 
@@ -403,6 +417,87 @@ public class FlightServlet extends HttpServlet {
             return;
         }
 
+        showEditFormWithDetails(request, response, flightId, name, fromCity, toCity);
+    }
+    
+    private void showEditFormForPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String flightIdStr = request.getParameter("flightId");
+        
+        if (flightIdStr == null || flightIdStr.trim().isEmpty()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Flight ID is required for editing");
+            return;
+        }
+        
+        int flightId;
+        try {
+            flightId = Integer.parseInt(flightIdStr);
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid flight ID format");
+            return;
+        }
+
+        // Get flight details from database to populate the form
+        String name = null;
+        String fromCity = null;
+        String toCity = null;
+        
+        Connection conn = null;
+        PreparedStatement selectStmt = null;
+        ResultSet rs = null;
+        try {
+            conn = DBConnection.getConnection();
+            if (conn == null) {
+                throw new ServletException("Failed to get database connection");
+            }
+
+            String sql = "SELECT name, fromCity, toCity FROM flights WHERE id = ?";
+            selectStmt = conn.prepareStatement(sql);
+            selectStmt.setInt(1, flightId);
+            rs = selectStmt.executeQuery();
+            
+            if (rs.next()) {
+                name = rs.getString("name");
+                fromCity = rs.getString("fromCity");
+                toCity = rs.getString("toCity");
+            } else {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Flight not found");
+                return;
+            }
+        } catch (SQLException e) {
+            System.err.println("Database error occurred while retrieving flight for editing");
+            e.printStackTrace();
+            throw new ServletException("Database error", e);
+        } finally {
+            // Close resources in reverse order
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    System.err.println("Error closing ResultSet: " + e.getMessage());
+                }
+            }
+            if (selectStmt != null) {
+                try {
+                    selectStmt.close();
+                } catch (SQLException e) {
+                    System.err.println("Error closing PreparedStatement: " + e.getMessage());
+                }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    System.err.println("Error closing Connection: " + e.getMessage());
+                }
+            }
+        }
+        
+        showEditFormWithDetails(request, response, flightId, name, fromCity, toCity);
+    }
+    
+    private void showEditFormWithDetails(HttpServletRequest request, HttpServletResponse response, int flightId, String name, String fromCity, String toCity)
+            throws ServletException, IOException {
         response.setContentType("text/html;charset=UTF-8");
         PrintWriter out = response.getWriter();
         
